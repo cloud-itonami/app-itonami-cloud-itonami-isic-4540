@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isic-4540
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.motorcyclesalerepairops.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isic-4540")
+  (:iri-base "https://itonami.cloud/ns/motorcycle-sale-repair-ops#")
+
+  (class :motorcycle-sale-repair-ops/RepairOrder
+    (:extends [:kotoba/Resource])
+    (:implements [:motorcycle-sale-repair-ops/DomainGovernedArtifact])
+    (:primary-key :motorcycle-sale-repair-ops/entityId)
+    (:required [:motorcycle-sale-repair-ops/entityId :motorcycle-sale-repair-ops/orderId :motorcycle-sale-repair-ops/customerName :motorcycle-sale-repair-ops/motorcycleVin :motorcycle-sale-repair-ops/scheduledDate :motorcycle-sale-repair-ops/estimatedCost :motorcycle-sale-repair-ops/completed])
+    (:invariant "A repair order cannot transition to completed state unless all linked safety concerns are resolved.")
+    (:meaning "governor"))
+
+  (class :motorcycle-sale-repair-ops/Technician
+    (:extends [:kotoba/Resource])
+    (:implements [:motorcycle-sale-repair-ops/DomainGovernedArtifact])
+    (:primary-key :motorcycle-sale-repair-ops/entityId)
+    (:required [:motorcycle-sale-repair-ops/entityId :motorcycle-sale-repair-ops/technicianId :motorcycle-sale-repair-ops/fullName :motorcycle-sale-repair-ops/certificationLevel :motorcycle-sale-repair-ops/active :motorcycle-sale-repair-ops/hireDate])
+    (:invariant "No motorcycle may be finalized for return to customer while any unresolved safety concern exists on its repair order.")
+    (:meaning "hard-block"))
+
+  (class :motorcycle-sale-repair-ops/PartsInventoryItem
+    (:extends [:kotoba/Resource])
+    (:implements [:motorcycle-sale-repair-ops/DomainGovernedArtifact])
+    (:primary-key :motorcycle-sale-repair-ops/entityId)
+    (:required [:motorcycle-sale-repair-ops/entityId :motorcycle-sale-repair-ops/partNumber :motorcycle-sale-repair-ops/description :motorcycle-sale-repair-ops/quantityOnHand :motorcycle-sale-repair-ops/unitPrice :motorcycle-sale-repair-ops/lastRestocked])
+    (:invariant "Every parts consumption event must be traceable to a specific repair order with timestamp and technician attribution.")
+    (:meaning "audit-trail"))
+
+  (class :motorcycle-sale-repair-ops/SafetyConcern
+    (:extends [:kotoba/Resource])
+    (:implements [:motorcycle-sale-repair-ops/DomainGovernedArtifact])
+    (:primary-key :motorcycle-sale-repair-ops/entityId)
+    (:required [:motorcycle-sale-repair-ops/entityId :motorcycle-sale-repair-ops/concernId :motorcycle-sale-repair-ops/severity :motorcycle-sale-repair-ops/reportedBy :motorcycle-sale-repair-ops/reportedAt :motorcycle-sale-repair-ops/resolved])
+    (:invariant "A technician cannot be assigned to more concurrent repair orders than their certification level permits.")
+    (:meaning "scheduling-constraint"))
+
+  (class :motorcycle-sale-repair-ops/SalesTransaction
+    (:extends [:kotoba/Resource])
+    (:implements [:motorcycle-sale-repair-ops/DomainGovernedArtifact])
+    (:primary-key :motorcycle-sale-repair-ops/entityId)
+    (:required [:motorcycle-sale-repair-ops/entityId :motorcycle-sale-repair-ops/transactionId :motorcycle-sale-repair-ops/buyerName :motorcycle-sale-repair-ops/saleAmount :motorcycle-sale-repair-ops/saleDate :motorcycle-sale-repair-ops/paymentMethod])
+    (:invariant "This ontology explicitly excludes roadworthiness-clearance decisions; such authority remains with qualified human inspectors only.")
+    (:meaning "authority-limit"))
+
+  (class :motorcycle-sale-repair-ops/ServiceBay
+    (:extends [:kotoba/Resource])
+    (:implements [:motorcycle-sale-repair-ops/DomainGovernedArtifact])
+    (:primary-key :motorcycle-sale-repair-ops/entityId)
+    (:required [:motorcycle-sale-repair-ops/entityId :motorcycle-sale-repair-ops/bayId :motorcycle-sale-repair-ops/bayLabel :motorcycle-sale-repair-ops/capacity :motorcycle-sale-repair-ops/currentlyOccupied :motorcycle-sale-repair-ops/lastInspection])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A physical bay or workstation in the workshop where motorcycle service is performed."))
+
+  (relation :motorcycle-sale-repair-ops/repairOrderAssignedToTechnician
+    (:from :motorcycle-sale-repair-ops/RepairOrder)
+    (:to :motorcycle-sale-repair-ops/Technician)
+    (:foreign-key :motorcycle-sale-repair-ops/entityId))
+
+  (relation :motorcycle-sale-repair-ops/repairOrderUsesParts
+    (:from :motorcycle-sale-repair-ops/RepairOrder)
+    (:to :motorcycle-sale-repair-ops/PartsInventoryItem)
+    (:foreign-key :motorcycle-sale-repair-ops/entityId))
+
+  (relation :motorcycle-sale-repair-ops/safetyConcernLinkedToRepairOrder
+    (:from :motorcycle-sale-repair-ops/SafetyConcern)
+    (:to :motorcycle-sale-repair-ops/RepairOrder)
+    (:foreign-key :motorcycle-sale-repair-ops/entityId))
+
+  (relation :motorcycle-sale-repair-ops/serviceBayHostsRepairOrder
+    (:from :motorcycle-sale-repair-ops/ServiceBay)
+    (:to :motorcycle-sale-repair-ops/RepairOrder)
+    (:foreign-key :motorcycle-sale-repair-ops/entityId))
+
+  (relation :motorcycle-sale-repair-ops/salesTransactionIncludesParts
+    (:from :motorcycle-sale-repair-ops/SalesTransaction)
+    (:to :motorcycle-sale-repair-ops/PartsInventoryItem)
+    (:foreign-key :motorcycle-sale-repair-ops/entityId))
+
+  (action :motorcycle-sale-repair-ops/create-repair-order
+    (:target :motorcycle-sale-repair-ops/RepairOrder)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new repair order for a motorcycle service request, assigning a scheduled date and estimated cost."))
+
+  (action :motorcycle-sale-repair-ops/flag-safety-concern
+    (:target :motorcycle-sale-repair-ops/SafetyConcern)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records a new safety concern identified during inspection or repair, blocking finalization until resolved."))
+
+  (action :motorcycle-sale-repair-ops/complete-repair-order
+    (:target :motorcycle-sale-repair-ops/RepairOrder)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a repair order as completed and triggers parts consumption logging."))
+
+  (action :motorcycle-sale-repair-ops/record-parts-restock
+    (:target :motorcycle-sale-repair-ops/PartsInventoryItem)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Updates the inventory quantity and last-restocked timestamp for a parts item."))
+
+  (action :motorcycle-sale-repair-ops/log-sales-transaction
+    (:target :motorcycle-sale-repair-ops/SalesTransaction)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records a completed motorcycle or parts sale with buyer details and payment information."))
+
+)
