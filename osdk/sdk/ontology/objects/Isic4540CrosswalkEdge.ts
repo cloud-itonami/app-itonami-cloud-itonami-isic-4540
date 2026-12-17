@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { PartsInventoryItem } from './PartsInventoryItem.js';
+import type { Isic4540ConceptNode } from './Isic4540ConceptNode.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,32 +15,40 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace SalesTransaction {
+export namespace Isic4540CrosswalkEdge {
   export type PropertyKeys =
-    | 'buyerName'
+    | 'canonicalTargetId'
+    | 'conceptNodeId'
     | 'createdAt'
+    | 'crosswalkEdgeId'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'paymentMethod'
-    | 'saleAmount'
-    | 'saleDate'
-    | 'transactionId'
+    | 'mappingRelation'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'targetConceptCode'
+    | 'targetSchemeCode'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly salesTransaction: PartsInventoryItem.ObjectSet;
+    readonly sourceConcept: $SingleLinkAccessor<Isic4540ConceptNode>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BuyerName'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly buyerName: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ConceptNodeId'
+     */
+    readonly conceptNodeId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -50,15 +58,15 @@ export namespace SalesTransaction {
     /**
      *   property status: active
      *
-     *   display name: 'EgressPermitted'
+     *   display name: 'CrosswalkEdgeId'
      */
-    readonly egressPermitted: $PropType['boolean'] | undefined;
+    readonly crosswalkEdgeId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
+     *   display name: 'EgressPermitted'
      */
-    readonly entityId: $PropType['string'];
+    readonly egressPermitted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -74,27 +82,33 @@ export namespace SalesTransaction {
     /**
      *   property status: active
      *
-     *   display name: 'PaymentMethod'
+     *   display name: 'MappingRelation'
      */
-    readonly paymentMethod: $PropType['string'] | undefined;
+    readonly mappingRelation: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SaleAmount'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly saleAmount: $PropType['double'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SaleDate'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly saleDate: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TransactionId'
+     *   display name: 'TargetConceptCode'
      */
-    readonly transactionId: $PropType['string'] | undefined;
+    readonly targetConceptCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetSchemeCode'
+     */
+    readonly targetSchemeCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -110,35 +124,35 @@ export namespace SalesTransaction {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<SalesTransaction, SalesTransaction.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isic4540CrosswalkEdge, Isic4540CrosswalkEdge.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof SalesTransaction.Props = keyof SalesTransaction.Props,
-  > = $Osdk.Instance<SalesTransaction, OPTIONS, K>;
+    K extends keyof Isic4540CrosswalkEdge.Props = keyof Isic4540CrosswalkEdge.Props,
+  > = $Osdk.Instance<Isic4540CrosswalkEdge, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof SalesTransaction.Props = keyof SalesTransaction.Props,
+    K extends keyof Isic4540CrosswalkEdge.Props = keyof Isic4540CrosswalkEdge.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface SalesTransaction extends $ObjectTypeDefinition {
+export interface Isic4540CrosswalkEdge extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'SalesTransaction';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Isic4540CrosswalkEdge';
+  primaryKeyApiName: 'crosswalkEdgeId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: SalesTransaction.ObjectSet;
-    props: SalesTransaction.Props;
-    linksType: SalesTransaction.Links;
-    strictProps: SalesTransaction.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'SalesTransaction';
-    description: 'A record of a motorcycle or parts sale completed at the dealership.';
-    displayName: 'Sales Transaction';
+    objectSet: Isic4540CrosswalkEdge.ObjectSet;
+    props: Isic4540CrosswalkEdge.Props;
+    linksType: Isic4540CrosswalkEdge.Links;
+    strictProps: Isic4540CrosswalkEdge.StrictProps;
+    requiredProps: 'crosswalkEdgeId';
+    apiName: 'Isic4540CrosswalkEdge';
+    description: 'Deterministic typed crosswalk link connecting ISIC-4540 concepts to external registries.';
+    displayName: 'ISIC-4540 Crosswalk Edge';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,24 +160,30 @@ export interface SalesTransaction extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      salesTransaction: $ObjectMetadata.Link<PartsInventoryItem, true>;
+      sourceConcept: $ObjectMetadata.Link<Isic4540ConceptNode, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'crosswalkEdgeId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'BuyerName'
+       *   display name: 'CanonicalTargetId'
        */
-      buyerName: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ConceptNodeId'
+       */
+      conceptNodeId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -173,15 +193,15 @@ export interface SalesTransaction extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EgressPermitted'
+       *   display name: 'CrosswalkEdgeId'
        */
-      egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      crosswalkEdgeId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
+       *   display name: 'EgressPermitted'
        */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,27 +217,33 @@ export interface SalesTransaction extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'PaymentMethod'
+       *   display name: 'MappingRelation'
        */
-      paymentMethod: $PropertyDef<'string', 'nullable', 'single'>;
+      mappingRelation: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SaleAmount'
+       *   display name: 'OntologyVerificationState'
        */
-      saleAmount: $PropertyDef<'double', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SaleDate'
+       *   display name: 'RepositoryAnchorId'
        */
-      saleDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TransactionId'
+       *   display name: 'TargetConceptCode'
        */
-      transactionId: $PropertyDef<'string', 'nullable', 'single'>;
+      targetConceptCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetSchemeCode'
+       */
+      targetSchemeCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -231,21 +257,21 @@ export interface SalesTransaction extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.SalesTransaction';
+    rid: 'ri.Isic4540CrosswalkEdge';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'crosswalkEdgeId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const SalesTransaction = {
+export const Isic4540CrosswalkEdge = {
   type: 'object',
-  apiName: 'SalesTransaction',
+  apiName: 'Isic4540CrosswalkEdge',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'crosswalkEdgeId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.SalesTransaction',
+    rid: 'ri.Isic4540CrosswalkEdge',
   },
-} satisfies SalesTransaction & { internalDoNotUseMetadata: { rid: string } } as SalesTransaction;
+} satisfies Isic4540CrosswalkEdge & { internalDoNotUseMetadata: { rid: string } } as Isic4540CrosswalkEdge;
